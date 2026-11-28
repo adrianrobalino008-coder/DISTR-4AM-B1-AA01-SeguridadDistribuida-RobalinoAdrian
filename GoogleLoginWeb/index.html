@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Sign-In - Sistema de Autenticación Distribuido</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f4f6f9;
+      color: #1e293b;
+      margin: 0;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    }
+    h1 { margin-top: 0; font-size: 1.5rem; color: #0f172a; }
+    .subtitle { color: #475569; margin-bottom: 1.5rem; font-size: 0.95rem; }
+    .card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      background: #f8fafc;
+    }
+    label { display: block; font-weight: 600; margin-bottom: 0.4rem; font-size: 0.9rem; }
+    input[type="text"] {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      margin-bottom: 0.75rem;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    button.secondary { background: #475569; margin-top: 0.5rem; }
+    button.secondary:hover { background: #334155; }
+    textarea, pre {
+      width: 100%;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      border: none;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .status { font-size: 0.88rem; margin-top: 0.5rem; color: #0369a1; font-weight: 600; }
+    .error { color: #b91c1c; }
+    #googleButtonContainer { margin-top: 1rem; min-height: 44px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Inicio de Sesión con Google OAuth 2.0</h1>
+    <p class="subtitle">
+      Ejecuta este archivo mediante un servidor local (<code>http://localhost</code> o <code>http://127.0.0.1</code>,
+      por ejemplo con Live Server o <code>python -m http.server 5500</code>) para que Google Identity Services funcione correctamente.
+    </p>
+
+    <div class="card">
+      <label for="clientIdInput">Google OAuth 2.0 Client ID</label>
+      <input
+        type="text"
+        id="clientIdInput"
+        placeholder="TU_CLIENT_ID.apps.googleusercontent.com"
+      />
+      <button type="button" onclick="inicializarGoogle()">Inicializar botón de Google</button>
+      <div id="initStatus" class="status"></div>
+      <div id="googleButtonContainer"></div>
+    </div>
+
+    <div class="card">
+      <label for="idTokenOutput">1. Google ID Token (credential)</label>
+      <textarea id="idTokenOutput" readonly placeholder="Aquí aparecerá el idToken devuelto por Google..."></textarea>
+      <button type="button" class="secondary" onclick="copiarTexto('idTokenOutput')">Copiar idToken (para Postman)</button>
+    </div>
+
+    <div class="card">
+      <label>2. Respuesta de Auth.Api (<code>POST https://localhost:7001/api/auth/google</code>)</label>
+      <div id="authStatus" class="status"></div>
+      <pre id="authResponseOutput">Esperando inicio de sesión...</pre>
+      <button type="button" class="secondary" onclick="copiarJwt()">Copiar JWT local</button>
+    </div>
+
+    <div class="card">
+      <label>3. Respuesta de Usuarios.Api (<code>GET https://localhost:7002/api/usuarios/mi-perfil</code>)</label>
+      <div id="perfilStatus" class="status"></div>
+      <pre id="perfilResponseOutput">Esperando JWT...</pre>
+    </div>
+  </div>
+
+  <script>
+    const AUTH_GOOGLE_URL = "https://localhost:7001/api/auth/google";
+    const MI_PERFIL_URL = "https://localhost:7002/api/usuarios/mi-perfil";
+    const STORAGE_KEY = "google_oauth_client_id";
+    let ultimoJwtLocal = "";
+
+    window.addEventListener("load", () => {
+      const savedClientId = localStorage.getItem(STORAGE_KEY);
+      if (savedClientId) {
+        document.getElementById("clientIdInput").value = savedClientId;
+        inicializarGoogle();
+      }
+    });
+
+    function inicializarGoogle() {
+      const clientId = document.getElementById("clientIdInput").value.trim();
+      const statusEl = document.getElementById("initStatus");
+      const btnContainer = document.getElementById("googleButtonContainer");
+
+      if (!clientId) {
+        statusEl.textContent = "Ingresa un Client ID válido de Google Cloud Console.";
+        statusEl.className = "status error";
+        return;
+      }
+
+      if (typeof google === "undefined" || !google.accounts || !google.accounts.id) {
+        statusEl.textContent = "El script de Google Identity Services aún no ha cargado. Verifica tu conexión e intenta de nuevo.";
+        statusEl.className = "status error";
+        return;
+      }
+
+      localStorage.setItem(STORAGE_KEY, clientId);
+      btnContainer.innerHTML = "";
+
+      google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleCredentialResponse
+      });
+
+      google.accounts.id.renderButton(btnContainer, {
+        theme: "outline",
+        size: "large",
+        text: "signin_with",
+        locale: "es"
+      });
+
+      statusEl.textContent = "Botón de Google inicializado correctamente.";
+      statusEl.className = "status";
+    }
+
+    async function handleCredentialResponse(response) {
+      const idToken = response.credential || "";
+      document.getElementById("idTokenOutput").value = idToken;
+
+      const authStatus = document.getElementById("authStatus");
+      const authOutput = document.getElementById("authResponseOutput");
+      const perfilStatus = document.getElementById("perfilStatus");
+      const perfilOutput = document.getElementById("perfilResponseOutput");
+
+      authStatus.textContent = "Enviando idToken a Auth.Api...";
+      authStatus.className = "status";
+      perfilStatus.textContent = "";
+      perfilOutput.textContent = "Esperando JWT...";
+      ultimoJwtLocal = "";
+
+      try {
+        const authRes = await fetch(AUTH_GOOGLE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ idToken })
+        });
+
+        const authData = await authRes.json().catch(() => ({}));
+        authOutput.textContent = JSON.stringify(authData, null, 2);
+
+        if (!authRes.ok || !authData.token) {
+          authStatus.textContent = `Error en Auth.Api (HTTP ${authRes.status})`;
+          authStatus.className = "status error";
+          return;
+        }
+
+        ultimoJwtLocal = authData.token;
+        authStatus.textContent = `JWT emitido correctamente (HTTP ${authRes.status})`;
+        authStatus.className = "status";
+
+        await consultarMiPerfil(ultimoJwtLocal);
+      } catch (err) {
+        authStatus.textContent = "No se pudo conectar con Auth.Api. Verifica que esté ejecutándose y que el certificado HTTPS local sea de confianza.";
+        authStatus.className = "status error";
+        authOutput.textContent = String(err);
+      }
+    }
+
+    async function consultarMiPerfil(jwt) {
+      const perfilStatus = document.getElementById("perfilStatus");
+      const perfilOutput = document.getElementById("perfilResponseOutput");
+
+      perfilStatus.textContent = "Consultando mi-perfil en Usuarios.Api...";
+      perfilStatus.className = "status";
+
+      try {
+        const res = await fetch(MI_PERFIL_URL, {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${jwt}`
+          }
+        });
+
+        const data = await res.json().catch(() => ({}));
+        perfilOutput.textContent = JSON.stringify(data, null, 2);
+
+        if (!res.ok) {
+          perfilStatus.textContent = `Error en Usuarios.Api (HTTP ${res.status})`;
+          perfilStatus.className = "status error";
+          return;
+        }
+
+        perfilStatus.textContent = `Perfil obtenido correctamente (HTTP ${res.status})`;
+        perfilStatus.className = "status";
+      } catch (err) {
+        perfilStatus.textContent = "No se pudo conectar con Usuarios.Api.";
+        perfilStatus.className = "status error";
+        perfilOutput.textContent = String(err);
+      }
+    }
+
+    function copiarTexto(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el.value) return;
+      navigator.clipboard.writeText(el.value);
+    }
+
+    function copiarJwt() {
+      if (!ultimoJwtLocal) return;
+      navigator.clipboard.writeText(ultimoJwtLocal);
+    }
+  </script>
+</body>
+</html>

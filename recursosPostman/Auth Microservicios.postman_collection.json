@@ -1,0 +1,541 @@
+{
+  "info": {
+    "_postman_id": "03555f52-1cc7-4f34-a8be-df6b59af176a",
+    "name": "Auth Microservicios",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60147321",
+    "_collection_link": "https://go.postman.co/collection/60147321-03555f52-1cc7-4f34-a8be-df6b59af176a?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Registro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adrianrobalino46@gmail.com\",\n  \"password\": \"Password123*\",\n  \"nombres\": \"Adrian\",\n  \"apellidos\": \"Robalino\",\n  \"telefono\": \"0991234567\",\n  \"direccion\": \"El Condado, Quito\"\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{auth_url}}/api/auth/registro",
+              "host": [
+                "{{auth_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {\n  const d = pm.response.json();\n  if (d.token) pm.environment.set(\"tok_cli\", d.token);\n}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adrianrobalino46@gmail.com\",\n  \"password\": \"Password123*\"\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{auth_url}}/api/auth/login",
+              "host": [
+                "{{auth_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const d = pm.response.json();",
+                  "  if (d.token) pm.environment.set(\"tok_adm\", d.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@sistema.com\",\n  \"password\": \"Admin123*\"\n}"
+            },
+            "url": {
+              "raw": "{{auth_url}}/api/auth/login",
+              "host": [
+                "{{auth_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Google",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"{{google_tok}}\"\n}"
+            },
+            "url": {
+              "raw": "{{auth_url}}/api/auth/google",
+              "host": [
+                "{{auth_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "google"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Olvide Clave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adrian.prueba@gmail.com\"\n}"
+            },
+            "url": {
+              "raw": "{{auth_url}}/api/auth/olvide-contrasena",
+              "host": [
+                "{{auth_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "olvide-contrasena"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reset Clave",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adrian.prueba@gmail.com\",\n  \"token\": \"TOKEN_AQUI\",\n  \"nuevaPassword\": \"NuevaPassword123*\"\n}"
+            },
+            "url": {
+              "raw": "{{auth_url}}/api/auth/restablecer-contrasena",
+              "host": [
+                "{{auth_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "restablecer-contrasena"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Asignar Rol",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tok_adm}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adrian.prueba@gmail.com\",\n  \"nuevoRol\": \"Administrador\"\n}"
+            },
+            "url": {
+              "raw": "{{auth_url}}/api/auth/asignar-rol",
+              "host": [
+                "{{auth_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "asignar-rol"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ver Usuarios",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tok_adm}}"
+              }
+            ],
+            "url": {
+              "raw": "{{auth_url}}/api/auth/usuarios-roles",
+              "host": [
+                "{{auth_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "usuarios-roles"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "Crear Perfil",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Internal-Key",
+                "value": "{{int_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": \"id-prueba-1\",\n  \"email\": \"adrianrobalino46@gmail.com\",\n  \"nombres\": \"Prueba\",\n  \"apellidos\": \"Uno\",\n  \"telefono\": \"0990000000\",\n  \"direccion\": \"Quito\"\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{usr_url}}/api/usuarios",
+              "host": [
+                "{{usr_url}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mi Perfil GET",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tok_cli}}"
+              }
+            ],
+            "url": {
+              "raw": "{{usr_url}}/api/usuarios/mi-perfil",
+              "host": [
+                "{{usr_url}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "mi-perfil"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mi Perfil PUT",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tok_cli}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Adrian Alejandro\",\n  \"apellidos\": \"Robalino Valencia\",\n  \"telefono\": \"0987654321\",\n  \"direccion\": \"Quito\"\n}"
+            },
+            "url": {
+              "raw": "{{usr_url}}/api/usuarios/mi-perfil",
+              "host": [
+                "{{usr_url}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "mi-perfil"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Perfiles",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tok_adm}}"
+              }
+            ],
+            "url": {
+              "raw": "{{usr_url}}/api/usuarios",
+              "host": [
+                "{{usr_url}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Perfil por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tok_adm}}"
+              }
+            ],
+            "url": {
+              "raw": "{{usr_url}}/api/usuarios/1",
+              "host": [
+                "{{usr_url}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar ID",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tok_adm}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"Adrian\",\n  \"apellidos\": \"Robalino\",\n  \"telefono\": \"0991234567\",\n  \"direccion\": \"Quito\",\n  \"activo\": true\n}"
+            },
+            "url": {
+              "raw": "{{usr_url}}/api/usuarios/1",
+              "host": [
+                "{{usr_url}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Borrar ID",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tok_adm}}"
+              }
+            ],
+            "url": {
+              "raw": "{{usr_url}}/api/usuarios/1",
+              "host": [
+                "{{usr_url}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Notif",
+      "item": [
+        {
+          "name": "Enviar Correo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Api-Key",
+                "value": "{{api_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destinatario\": \"adrianrobalino46@gmail.com\",\n  \"asunto\": \"Prueba Postman\",\n  \"tipo\": \"Alerta\",\n  \"contenido\": \"Correo de prueba.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{not_url}}/api/notificaciones/enviar",
+              "host": [
+                "{{not_url}}"
+              ],
+              "path": [
+                "api",
+                "notificaciones",
+                "enviar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Historial",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tok_adm}}"
+              }
+            ],
+            "url": {
+              "raw": "{{not_url}}/api/notificaciones/historial",
+              "host": [
+                "{{not_url}}"
+              ],
+              "path": [
+                "api",
+                "notificaciones",
+                "historial"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
